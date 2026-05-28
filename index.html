@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYSTEM BREACH</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: "Courier New", Courier, monospace;
+    color: #00ff41;
+    cursor: none;
+  }
+
+  /* Matrix rain canvas */
+  #matrix {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    opacity: 0.55;
+  }
+
+  /* Main overlay content */
+  #content {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-shadow: 0 0 8px #00ff41, 0 0 18px #00ff41;
+    padding: 20px;
+  }
+
+  .skull {
+    font-size: clamp(60px, 14vw, 160px);
+    line-height: 1;
+    animation: flicker 1.5s infinite;
+  }
+
+  .warning {
+    font-size: clamp(22px, 5vw, 52px);
+    font-weight: bold;
+    color: #ff0033;
+    text-shadow: 0 0 10px #ff0033, 0 0 25px #ff0033;
+    margin: 18px 0;
+    letter-spacing: 2px;
+    animation: pulse 0.8s infinite alternate;
+  }
+
+  .subtext {
+    font-size: clamp(14px, 2.5vw, 22px);
+    color: #00ff41;
+    margin-bottom: 10px;
+  }
+
+  .ip {
+    font-size: clamp(16px, 3vw, 28px);
+    color: #ffea00;
+    text-shadow: 0 0 8px #ffea00;
+    margin: 6px 0;
+  }
+
+  #timer {
+    font-size: clamp(50px, 13vw, 130px);
+    font-weight: bold;
+    color: #ff0033;
+    text-shadow: 0 0 15px #ff0033, 0 0 35px #ff0033;
+    margin: 14px 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .binary {
+    font-size: clamp(10px, 1.6vw, 14px);
+    color: #008f25;
+    letter-spacing: 1px;
+    word-break: break-all;
+    max-width: 90%;
+    height: 3.4em;
+    overflow: hidden;
+    margin-top: 14px;
+    opacity: 0.8;
+  }
+
+  .footer {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #555;
+  }
+
+  /* Final boom screen */
+  #boom {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    background: #000;
+  }
+  #boom.show { display: flex; animation: shake 0.3s infinite; }
+  #boom .bigboom {
+    font-size: clamp(40px, 12vw, 130px);
+    font-weight: bold;
+    color: #ff6a00;
+    text-shadow: 0 0 30px #ff0000, 0 0 60px #ff6a00;
+  }
+  #boom .joke {
+    margin-top: 30px;
+    font-size: clamp(18px, 4vw, 34px);
+    color: #00ff41;
+    text-shadow: 0 0 10px #00ff41;
+  }
+
+  @keyframes flicker {
+    0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+    20%, 22%, 24%, 55% { opacity: 0.3; }
+  }
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to   { transform: scale(1.06); }
+  }
+  @keyframes shake {
+    0%   { transform: translate(2px, 1px) rotate(0deg); }
+    25%  { transform: translate(-3px, -2px) rotate(-1deg); }
+    50%  { transform: translate(2px, 3px) rotate(1deg); }
+    75%  { transform: translate(-2px, 1px) rotate(0deg); }
+    100% { transform: translate(3px, -1px) rotate(1deg); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="content">
+  <div class="skull">&#9760;</div>
+  <div class="warning">// ДОСТУП ПОЛУЧЕН //</div>
+  <div class="subtext">Соединение установлено. Цель идентифицирована.</div>
+  <div class="ip">IP АДРЕС ЖЕРТВЫ: <span id="ip">сканирование...</span></div>
+  <div class="subtext" style="color:#ff0033;">ВАШ КОМПЬЮТЕР БУДЕТ ВЗОРВАН ЧЕРЕЗ:</div>
+  <div id="timer">01:00</div>
+  <div class="binary" id="binary"></div>
+  <div class="footer">[ нажмите ESC чтобы прервать самоуничтожение... шутка, это невозможно ]</div>
+</div>
+
+<div id="boom">
+  <div class="bigboom">&#128165; BOOM &#128165;</div>
+  <div class="joke">Расслабься, это просто прикол :)</div>
+</div>
+
+<script>
+/* ---------- Matrix rain of fake binary ---------- */
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+let cols, drops;
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const fontSize = 16;
+  cols = Math.floor(canvas.width / fontSize);
+  drops = new Array(cols).fill(1);
+}
+resize();
+window.addEventListener('resize', resize);
+
+const chars = "01";
+function drawMatrix() {
+  ctx.fillStyle = "rgba(0,0,0,0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#00ff41";
+  ctx.font = "16px monospace";
+  for (let i = 0; i < drops.length; i++) {
+    const text = chars.charAt(Math.floor(Math.random() * chars.length));
+    ctx.fillText(text, i * 16, drops[i] * 16);
+    if (drops[i] * 16 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix, 45);
+
+/* ---------- Scrolling fake binary line ---------- */
+const binEl = document.getElementById('binary');
+function randomBinary(len) {
+  let s = "";
+  for (let i = 0; i < len; i++) s += Math.round(Math.random());
+  return s;
+}
+setInterval(() => { binEl.textContent = randomBinary(420); }, 70);
+
+/* ---------- Fetch visitor IP ---------- */
+const ipEl = document.getElementById('ip');
+fetch('https://api.ipify.org?format=json')
+  .then(r => r.json())
+  .then(d => { ipEl.textContent = d.ip; })
+  .catch(() => { ipEl.textContent = "192.168." + (Math.floor(Math.random()*255)) + "." + (Math.floor(Math.random()*255)); });
+
+/* ---------- Countdown timer ---------- */
+let total = 60; // 1 minute
+const timerEl = document.getElementById('timer');
+function fmt(n) { return n < 10 ? "0" + n : "" + n; }
+
+const tick = setInterval(() => {
+  total--;
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  timerEl.textContent = fmt(m) + ":" + fmt(s);
+
+  // короткий "бип" в последние 10 секунд
+  if (total <= 10 && total > 0) beep(880, 80);
+
+  if (total <= 0) {
+    clearInterval(tick);
+    explode();
+  }
+}, 1000);
+
+/* ---------- Beep sound via WebAudio ---------- */
+let audioCtx;
+function beep(freq, ms) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "square";
+    o.frequency.value = freq;
+    o.connect(g); g.connect(audioCtx.destination);
+    g.gain.value = 0.05;
+    o.start();
+    setTimeout(() => o.stop(), ms);
+  } catch (e) {}
+}
+
+/* ---------- Boom finale ---------- */
+function explode() {
+  document.getElementById('content').style.display = 'none';
+  const boom = document.getElementById('boom');
+  boom.classList.add('show');
+  beep(120, 600);
+}
+
+// активируем звук по первому клику (требование браузеров)
+document.addEventListener('click', () => beep(440, 30), { once: true });
+</script>
+</body>
+</html>
